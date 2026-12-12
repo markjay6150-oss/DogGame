@@ -4,174 +4,225 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>狗狗數字猜猜樂</title>
-
 <style>
 body {
     font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#ffe6b3,#ffd6e7);
     text-align: center;
-    background: #fff1d6;
-    padding: 30px 15px;
+    padding: 20px;
 }
-
-.game {
+.card {
+    max-width: 400px;
+    margin: 30px auto;
+    padding: 25px;
     background: white;
-    max-width: 420px;
-    margin: auto;
-    padding: 25px 20px;
-    border-radius: 20px;
-    box-shadow: 0 4px 15px #ddd;
+    border-radius: 25px;
+    box-shadow: 0 8px 25px #0002;
 }
-
+h1 { color: #ff914d; }
 .dog {
-    font-size: 85px;
+    font-size: 90px;
+    margin: 20px;
+    display: inline-block;
 }
-
-h1 {
-    color: #e58a28;
+.shake {
+    animation: shake 0.4s;
 }
-
-select, input {
-    padding: 12px;
-    font-size: 18px;
-    border: 2px solid #ffc46b;
-    border-radius: 10px;
-    margin: 8px;
+.excited {
+    animation: excited 0.6s infinite;
 }
-
+.dance {
+    animation: dance 0.4s infinite;
+}
+@keyframes shake {
+    0%,100% { transform: rotate(0); }
+    25% { transform: rotate(-15deg); }
+    75% { transform: rotate(15deg); }
+}
+@keyframes excited {
+    0%,100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-12px) scale(1.1); }
+}
+@keyframes dance {
+    0% { transform: rotate(-15deg) translateY(0); }
+    25% { transform: rotate(15deg) translateY(-12px); }
+    50% { transform: rotate(-15deg) translateY(0); }
+    75% { transform: rotate(15deg) translateY(-12px); }
+}
 input {
-    width: 120px;
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    border: 2px solid #ffd19b;
+    border-radius: 12px;
+    font-size: 18px;
     text-align: center;
+    box-sizing: border-box;
 }
-
 button {
-    padding: 12px 20px;
-    margin: 10px;
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
     border: none;
-    border-radius: 10px;
-    background: #ffae42;
+    border-radius: 12px;
+    background: #ff914d;
+    color: white;
     font-size: 18px;
     cursor: pointer;
 }
-
-button:hover {
-    background: #ff9624;
+.restart { background: #65bd75; }
+.info {
+    margin: 15px;
+    color: #555;
 }
-
+.range {
+    font-size: 30px;
+    font-weight: bold;
+    color: #ff7133;
+    margin: 15px;
+}
 #message {
     font-size: 20px;
-    color: #e87522;
     font-weight: bold;
+    min-height: 35px;
+    color: #ff7133;
 }
-
-#count {
-    color: #777;
+#result {
+    font-size: 21px;
+    color: #65bd75;
+    font-weight: bold;
+    margin: 15px;
+}
+#confetti {
+    font-size: 28px;
+    min-height: 35px;
 }
 </style>
 </head>
-
 <body>
-
-<div class="game">
-
-    <div class="dog" id="dog">🐶</div>
-
-    <h1>狗狗數字猜猜樂</h1>
-
-    <p>選擇遊戲難度：</p>
-
-    <select id="difficulty" onchange="restart()">
-        <option value="50">簡單 1～50</option>
-        <option value="100" selected>普通 1～100</option>
-        <option value="500">困難 1～500</option>
-    </select>
-
-    <p id="range">請猜 1～100 的數字！</p>
-
-    <input type="number" id="guess" placeholder="輸入數字">
-
-    <br>
-
-    <button onclick="checkGuess()">猜一猜！</button>
-    <button onclick="restart()">重新開始</button>
-
-    <p id="message">汪！快來猜猜看！</p>
-
-    <p id="count">目前猜測次數：0 次</p>
-
+<div class="card">
+<h1>🐶 狗狗數字猜猜樂</h1>
+<div class="dog" id="dog">🐶</div>
+<p>猜猜狗狗心裡的秘密數字！</p>
+<div class="info">目前可以猜的範圍</div>
+<div class="range" id="range">1 ～ 100</div>
+<input type="number" id="guess"
+placeholder="輸入你的答案">
+<button id="guessBtn" onclick="checkGuess()">
+🎯 確認答案
+</button>
+<div id="message">汪！開始猜數字吧！</div>
+<div class="info">
+猜測次數：<span id="attempts">0</span> 次
 </div>
-
+<div id="result"></div>
+<div id="confetti"></div>
+<button class="restart" onclick="restartGame()">
+🔄 重新開始
+</button>
+</div>
 <script>
-
-let maxNumber = 100;
-let answer = Math.floor(Math.random() * maxNumber) + 1;
+let answer;
 let attempts = 0;
-let finished = false;
-
+let minNumber = 1;
+let maxNumber = 100;
+let gameOver = false;
+const dog = document.getElementById("dog");
+function setDog(emoji, animation) {
+    dog.className = "dog";
+    dog.textContent = emoji;
+    void dog.offsetWidth;
+    if (animation) {
+        dog.classList.add(animation);
+    }
+}
+function startGame() {
+    answer = Math.floor(Math.random() * 100) + 1;
+    attempts = 0;
+    minNumber = 1;
+    maxNumber = 100;
+    gameOver = false;
+    document.getElementById("attempts").textContent = 0;
+    document.getElementById("range").textContent = "1 ～ 100";
+    document.getElementById("message").textContent =
+        "汪！開始猜數字吧！";
+    document.getElementById("result").textContent = "";
+    document.getElementById("confetti").textContent = "";
+    document.getElementById("guess").value = "";
+    document.getElementById("guess").disabled = false;
+    document.getElementById("guessBtn").disabled = false;
+    setDog("🐶", "");
+}
 function checkGuess() {
-
-    if (finished) return;
-
-    let guess = Number(document.getElementById("guess").value);
-
-    let message = document.getElementById("message");
-
-    if (!Number.isInteger(guess) || guess < 1 || guess > maxNumber) {
-        message.textContent = "請輸入 1～" + maxNumber + " 的整數！";
+    if (gameOver) return;
+    let input = document.getElementById("guess");
+    let guess = Number(input.value);
+    if (
+        input.value.trim() === "" ||
+        !Number.isInteger(guess) ||
+        guess < minNumber ||
+        guess > maxNumber
+    ) {
+        document.getElementById("message").textContent =
+            `請輸入 ${minNumber}～${maxNumber} 之間的整數！`;
+        setDog("🐶", "shake");
         return;
     }
-
     attempts++;
-
-    document.getElementById("count").textContent =
-        "目前猜測次數：" + attempts + " 次";
-
-    if (guess > answer) {
-
-        message.textContent = "太大了！再猜小一點！🐶";
-        document.getElementById("dog").textContent = "🐕";
-
-    } else if (guess < answer) {
-
-        message.textContent = "太小了！再猜大一點！🐶";
-        document.getElementById("dog").textContent = "🐕";
-
-    } else {
-
-        message.textContent =
-            "🎉 猜對了！答案是 " + answer + "！你總共猜了 " + attempts + " 次！";
-
-        document.getElementById("dog").textContent = "🥳🐶";
-
-        finished = true;
+    document.getElementById("attempts").textContent = attempts;
+    let distance = Math.abs(answer - guess);
+    if (guess < answer) {
+        minNumber = guess + 1;
+        document.getElementById("message").textContent =
+            "太小了！答案比你猜的大！⬆️";
     }
-
-    document.getElementById("guess").value = "";
-}
-
-function restart() {
-
-    maxNumber = Number(document.getElementById("difficulty").value);
-
-    answer = Math.floor(Math.random() * maxNumber) + 1;
-
-    attempts = 0;
-    finished = false;
-
-    document.getElementById("guess").value = "";
-
+    else if (guess > answer) {
+        maxNumber = guess - 1;
+        document.getElementById("message").textContent =
+            "太大了！答案比你猜的小！⬇️";
+    }
+    else {
+        gameOver = true;
+        document.getElementById("message").textContent =
+            "🎉 汪汪汪！恭喜答對！";
+        document.getElementById("result").textContent =
+            `答案就是 ${answer}！總共猜了 ${attempts} 次！`;
+        document.getElementById("confetti").textContent =
+            "🎉🎊✨🎈🎉";
+        setDog("🥳🐶", "dance");
+        document.getElementById("guess").disabled = true;
+        document.getElementById("guessBtn").disabled = true;
+        return;
+    }
     document.getElementById("range").textContent =
-        "請猜 1～" + maxNumber + " 的數字！";
-
-    document.getElementById("message").textContent =
-        "汪！重新開始，再猜一次！";
-
-    document.getElementById("count").textContent =
-        "目前猜測次數：0 次";
-
-    document.getElementById("dog").textContent = "🐶";
+        `${minNumber} ～ ${maxNumber}`;
+    if (distance <= 5) {
+        setDog("😍🐶", "excited");
+        document.getElementById("message").textContent +=
+            " 超級接近了！狗狗好興奮！";
+    }
+    else if (distance <= 20) {
+        setDog("🐕", "excited");
+        document.getElementById("message").textContent +=
+            " 越來越接近了！";
+    }
+    else {
+        setDog("🐶", "shake");
+    }
+    input.value = "";
 }
-
+function restartGame() {
+    startGame();
+}
+document.getElementById("guess").addEventListener(
+    "keydown",
+    function(event) {
+        if (event.key === "Enter") {
+            checkGuess();
+        }
+    }
+);
+startGame();
 </script>
-
 </body>
 </html>
