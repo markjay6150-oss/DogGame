@@ -374,3 +374,48 @@ async function loadRanking() {
                 `${medals[index] || (index + 1 + ".")} ${item.name}`;
             right.textContent =
                 `${item.
+attempts} 次`;
+
+            row.append(left, right);
+            ranking.appendChild(row);
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+            "排行榜讀取失敗，請檢查資料庫權限。";
+    }
+}
+
+
+// 按鈕事件
+document.getElementById("guessBtn").addEventListener(
+    "click",
+    checkGuess
+);
+
+document.getElementById("restartBtn").addEventListener(
+    "click",
+    startGame
+);
+
+document.getElementById("guess").addEventListener(
+    "keydown",
+    function(event) {
+        if (event.key === "Enter") {
+            checkGuess();
+        }
+    }
+);
+
+
+// 啟動遊戲及登入
+startGame();
+login();
+
+</script>
+
+</body>
+</html>
