@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>狗狗數字猜猜樂</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: #fff1d6;
+    padding: 30px 15px;
+}
+
+.game {
+    background: white;
+    max-width: 420px;
+    margin: auto;
+    padding: 25px 20px;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px #ddd;
+}
+
+.dog {
+    font-size: 85px;
+}
+
+h1 {
+    color: #e58a28;
+}
+
+select, input {
+    padding: 12px;
+    font-size: 18px;
+    border: 2px solid #ffc46b;
+    border-radius: 10px;
+    margin: 8px;
+}
+
+input {
+    width: 120px;
+    text-align: center;
+}
+
+button {
+    padding: 12px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #ffae42;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ff9624;
+}
+
+#message {
+    font-size: 20px;
+    color: #e87522;
+    font-weight: bold;
+}
+
+#count {
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <div class="dog" id="dog">🐶</div>
+
+    <h1>狗狗數字猜猜樂</h1>
+
+    <p>選擇遊戲難度：</p>
+
+    <select id="difficulty" onchange="restart()">
+        <option value="50">簡單 1～50</option>
+        <option value="100" selected>普通 1～100</option>
+        <option value="500">困難 1～500</option>
+    </select>
+
+    <p id="range">請猜 1～100 的數字！</p>
+
+    <input type="number" id="guess" placeholder="輸入數字">
+
+    <br>
+
+    <button onclick="checkGuess()">猜一猜！</button>
+    <button onclick="restart()">重新開始</button>
+
+    <p id="message">汪！快來猜猜看！</p>
+
+    <p id="count">目前猜測次數：0 次</p>
+
+</div>
+
+<script>
+
+let maxNumber = 100;
+let answer = Math.floor(Math.random() * maxNumber) + 1;
+let attempts = 0;
+let finished = false;
+
+function checkGuess() {
+
+    if (finished) return;
+
+    let guess = Number(document.getElementById("guess").value);
+
+    let message = document.getElementById("message");
+
+    if (!Number.isInteger(guess) || guess < 1 || guess > maxNumber) {
+        message.textContent = "請輸入 1～" + maxNumber + " 的整數！";
+        return;
+    }
+
+    attempts++;
+
+    document.getElementById("count").textContent =
+        "目前猜測次數：" + attempts + " 次";
+
+    if (guess > answer) {
+
+        message.textContent = "太大了！再猜小一點！🐶";
+        document.getElementById("dog").textContent = "🐕";
+
+    } else if (guess < answer) {
+
+        message.textContent = "太小了！再猜大一點！🐶";
+        document.getElementById("dog").textContent = "🐕";
+
+    } else {
+
+        message.textContent =
+            "🎉 猜對了！答案是 " + answer + "！你總共猜了 " + attempts + " 次！";
+
+        document.getElementById("dog").textContent = "🥳🐶";
+
+        finished = true;
+    }
+
+    document.getElementById("guess").value = "";
+}
+
+function restart() {
+
+    maxNumber = Number(document.getElementById("difficulty").value);
+
+    answer = Math.floor(Math.random() * maxNumber) + 1;
+
+    attempts = 0;
+    finished = false;
+
+    document.getElementById("guess").value = "";
+
+    document.getElementById("range").textContent =
+        "請猜 1～" + maxNumber + " 的數字！";
+
+    document.getElementById("message").textContent =
+        "汪！重新開始，再猜一次！";
+
+    document.getElementById("count").textContent =
+        "目前猜測次數：0 次";
+
+    document.getElementById("dog").textContent = "🐶";
+}
+
+</script>
+
+</body>
+</html>
